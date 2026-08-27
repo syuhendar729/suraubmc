@@ -131,10 +131,13 @@ export default function Navbar() {
           <li><Link href="/article" className="text-white font-medium hover:text-surau-new-yellow transition-colors">Artikel</Link></li>
         </ul>
 
-        {/* Tombol Gabung (Desktop) */}
-        <button className="hidden md:block bg-surau-new-yellow hover:bg-yellow-400 text-surau-blue font-bold px-6 py-2 lg:px-8 lg:py-3 rounded-full text-sm lg:text-lg transition-transform hover:-translate-y-1 shadow-md">
+        {/* Tombol Donasi (Desktop) */}
+        <Link
+          href="/donation"
+          className="hidden md:block bg-surau-new-yellow hover:bg-yellow-400 text-surau-blue font-bold px-6 py-2 lg:px-8 lg:py-3 rounded-full text-sm lg:text-lg transition-transform hover:-translate-y-1 shadow-md"
+        >
           Donasi
-        </button>
+        </Link>
 
         {/* --- TOMBOL HAMBURGER (KHUSUS MOBILE) --- */}
         <button 
@@ -219,10 +222,14 @@ export default function Navbar() {
           <Link href="/contact" onClick={closeMobileMenu} className="text-white font-medium block py-2 border-b border-white/10">Kontak</Link>
           <Link href="/article" onClick={closeMobileMenu} className="text-white font-medium block py-2 border-b border-white/10">Artikel</Link>
           
-          {/* Tombol Gabung Mobile */}
-          <button onClick={closeMobileMenu} className="mt-4 bg-surau-new-yellow hover:bg-yellow-400 text-surau-blue font-bold px-8 py-3 rounded-full text-base transition-transform hover:-translate-y-1 shadow-md w-full">
+          {/* Tombol Donasi Mobile */}
+          <Link
+            href="/donation"
+            onClick={closeMobileMenu}
+            className="mt-4 text-center bg-surau-new-yellow hover:bg-yellow-400 text-surau-blue font-bold px-8 py-3 rounded-full text-base transition-transform hover:-translate-y-1 shadow-md w-full"
+          >
             Donasi
-          </button>
+          </Link>
         </div>
       )}
     </nav>
