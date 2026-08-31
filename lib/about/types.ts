@@ -25,21 +25,11 @@ export interface SixValuesRow {
   values: SixValue[];
 }
 
-export interface PillarStat {
-  value: string;
-  label: string;
-}
-
 export interface Pillar {
   id: string;
-  shortName: string;
-  iconName: string;
   title: string;
+  iconName: string;
   description: string;
-  instagramLink: string;
-  address: string;
-  stats: PillarStat[];
-  checklist: string[];
 }
 
 export interface FivePillarsRow {

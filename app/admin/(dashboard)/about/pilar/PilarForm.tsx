@@ -2,7 +2,8 @@
 
 import { useState, useTransition } from "react";
 import type { FivePillarsRow, Pillar } from "../../../../../lib/about/types";
-import PillarEditor from "./PillarEditor";
+import { FormField, FormSection, SaveBar } from "../../components/FormField";
+import IconPicker from "../../components/IconPicker";
 import { updateFivePillars } from "./actions";
 
 export default function PilarForm({ initial }: { initial: FivePillarsRow }) {
@@ -17,30 +18,6 @@ export default function PilarForm({ initial }: { initial: FivePillarsRow }) {
     }));
   };
 
-  const addPillar = () => {
-    setRow((r) => ({
-      ...r,
-      pillars: [
-        ...r.pillars,
-        {
-          id: `pilar-${Date.now()}`,
-          shortName: "",
-          iconName: "mosque",
-          title: "",
-          description: "",
-          instagramLink: "#",
-          address: "-",
-          stats: [],
-          checklist: [],
-        },
-      ],
-    }));
-  };
-
-  const removePillar = (index: number) => {
-    setRow((r) => ({ ...r, pillars: r.pillars.filter((_, i) => i !== index) }));
-  };
-
   const handleSubmit = (e: React.FormEvent) => {
     e.preventDefault();
     startTransition(async () => {
@@ -51,67 +28,38 @@ export default function PilarForm({ initial }: { initial: FivePillarsRow }) {
 
   return (
     <form onSubmit={handleSubmit} className="max-w-4xl">
-      <div className="bg-white rounded-2xl p-6 shadow-sm border border-gray-100 mb-6 flex flex-col gap-4">
-        <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-          <div>
-            <label className="text-sm font-semibold text-slate-700 block mb-1.5">Label</label>
-            <input
-              value={row.header_label}
-              onChange={(e) => setRow({ ...row, header_label: e.target.value })}
-              className="w-full px-4 py-2.5 rounded-xl border border-gray-300 focus:outline-none focus:ring-2 focus:ring-surau-blue"
-            />
-          </div>
-          <div>
-            <label className="text-sm font-semibold text-slate-700 block mb-1.5">Judul</label>
-            <input
-              value={row.header_title}
-              onChange={(e) => setRow({ ...row, header_title: e.target.value })}
-              className="w-full px-4 py-2.5 rounded-xl border border-gray-300 focus:outline-none focus:ring-2 focus:ring-surau-blue"
-            />
-          </div>
-        </div>
-        <div>
-          <label className="text-sm font-semibold text-slate-700 block mb-1.5">Deskripsi</label>
-          <textarea
-            value={row.header_description}
-            onChange={(e) => setRow({ ...row, header_description: e.target.value })}
-            rows={2}
-            className="w-full px-4 py-2.5 rounded-xl border border-gray-300 focus:outline-none focus:ring-2 focus:ring-surau-blue"
-          />
-        </div>
-      </div>
+      <FormSection title="Judul Section" description='Tampil di atas diagram "5 Pilar" pada halaman About.'>
+        <FormField label="Label" hint='Teks kecil di atas judul, mis. "— SISTEM PILAR KEMAKMURAN"' value={row.header_label} onChange={(v) => setRow({ ...row, header_label: v })} />
+        <FormField label="Judul" value={row.header_title} onChange={(v) => setRow({ ...row, header_title: v })} />
+        <FormField label="Deskripsi" value={row.header_description} onChange={(v) => setRow({ ...row, header_description: v })} textarea rows={2} />
+      </FormSection>
 
       <div className="mb-6">
-        <h2 className="font-bold text-slate-900 mb-4">Daftar Pilar</h2>
-        <div className="flex flex-col gap-4">
+        <h2 className="font-bold text-slate-900 mb-1">5 Pilar</h2>
+        <p className="text-xs text-gray-400 mb-4">
+          Jumlah pilar sudah tetap (5 Baitul) — hanya judul, ikon, dan deskripsinya yang bisa diubah.
+        </p>
+        <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
           {row.pillars.map((pillar, i) => (
-            <PillarEditor
-              key={pillar.id}
-              pillar={pillar}
-              onChange={(patch) => updatePillar(i, patch)}
-              onRemove={() => removePillar(i)}
-            />
+            <div key={pillar.id} className="bg-white rounded-2xl p-4 shadow-sm border border-gray-100 flex flex-col gap-3">
+              <span className="text-xs font-bold uppercase text-gray-400">Pilar {i + 1}</span>
+              <div>
+                <label className="text-xs font-semibold text-gray-500 block mb-1">Ikon</label>
+                <IconPicker value={pillar.iconName} onChange={(v) => updatePillar(i, { iconName: v })} />
+              </div>
+              <FormField
+                label="Judul Pilar"
+                hint="Mis. Baitullah, Baitul Tarbiyah, Baitulmaal, dst."
+                value={pillar.title}
+                onChange={(v) => updatePillar(i, { title: v })}
+              />
+              <FormField label="Deskripsi" value={pillar.description} onChange={(v) => updatePillar(i, { description: v })} textarea />
+            </div>
           ))}
         </div>
-        <button type="button" onClick={addPillar} className="mt-4 text-sm font-semibold text-surau-blue hover:underline">
-          + Tambah pilar
-        </button>
       </div>
 
-      <div className="flex items-center gap-4">
-        <button
-          type="submit"
-          disabled={isPending}
-          className="bg-surau-blue hover:bg-blue-800 disabled:opacity-60 text-white font-bold px-6 py-2.5 rounded-xl transition-colors"
-        >
-          {isPending ? "Menyimpan..." : "Simpan Perubahan"}
-        </button>
-        {message && (
-          <span className={`text-sm font-semibold ${message.success ? "text-green-600" : "text-red-600"}`}>
-            {message.text}
-          </span>
-        )}
-      </div>
+      <SaveBar isPending={isPending} message={message} />
     </form>
   );
 }

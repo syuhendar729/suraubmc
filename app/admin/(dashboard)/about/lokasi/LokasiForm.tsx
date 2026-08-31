@@ -2,6 +2,7 @@
 
 import { useState, useTransition } from "react";
 import type { LocationsRow, LocationItem } from "../../../../../lib/about/types";
+import { FormField, FormSection, SaveBar } from "../../components/FormField";
 import IconPicker from "../../components/IconPicker";
 import { updateLocations } from "./actions";
 
@@ -41,40 +42,18 @@ export default function LokasiForm({ initial }: { initial: LocationsRow }) {
 
   return (
     <form onSubmit={handleSubmit} className="max-w-4xl">
-      <div className="bg-white rounded-2xl p-6 shadow-sm border border-gray-100 mb-6 flex flex-col gap-4">
-        <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
-          <div>
-            <label className="text-sm font-semibold text-slate-700 block mb-1.5">Label</label>
-            <input
-              value={row.header_label}
-              onChange={(e) => setRow({ ...row, header_label: e.target.value })}
-              className="w-full px-4 py-2.5 rounded-xl border border-gray-300 focus:outline-none focus:ring-2 focus:ring-surau-blue"
-            />
-          </div>
-          <div>
-            <label className="text-sm font-semibold text-slate-700 block mb-1.5">Judul</label>
-            <input
-              value={row.header_title}
-              onChange={(e) => setRow({ ...row, header_title: e.target.value })}
-              className="w-full px-4 py-2.5 rounded-xl border border-gray-300 focus:outline-none focus:ring-2 focus:ring-surau-blue"
-            />
-          </div>
-          <div>
-            <label className="text-sm font-semibold text-slate-700 block mb-1.5">Deskripsi</label>
-            <input
-              value={row.header_description}
-              onChange={(e) => setRow({ ...row, header_description: e.target.value })}
-              className="w-full px-4 py-2.5 rounded-xl border border-gray-300 focus:outline-none focus:ring-2 focus:ring-surau-blue"
-            />
-          </div>
-        </div>
-      </div>
+      <FormSection title="Judul Section" description="Tampil di atas grid lokasi pada halaman About.">
+        <FormField label="Label" hint='Teks kecil di atas judul, mis. "— LOKASI KAMI"' value={row.header_label} onChange={(v) => setRow({ ...row, header_label: v })} />
+        <FormField label="Judul" value={row.header_title} onChange={(v) => setRow({ ...row, header_title: v })} />
+        <FormField label="Deskripsi" value={row.header_description} onChange={(v) => setRow({ ...row, header_description: v })} textarea rows={2} />
+      </FormSection>
 
-      <div className="bg-white rounded-2xl p-6 shadow-sm border border-gray-100 mb-6">
-        <h2 className="font-bold text-slate-900 mb-4">Daftar Lokasi</h2>
+      <div className="mb-6">
+        <h2 className="font-bold text-slate-900 mb-1">Daftar Lokasi</h2>
+        <p className="text-xs text-gray-400 mb-4">Kartu-kartu lokasi/kantor yang tampil dalam grid.</p>
         <div className="flex flex-col gap-4">
           {row.locations.map((loc, i) => (
-            <div key={loc.id} className="border border-gray-200 rounded-xl p-4 flex flex-col gap-3">
+            <div key={loc.id} className="bg-white rounded-2xl p-4 shadow-sm border border-gray-100 flex flex-col gap-3">
               <div className="flex items-center justify-between">
                 <span className="text-xs font-bold uppercase text-gray-400">Lokasi {i + 1}</span>
                 <button
@@ -85,26 +64,13 @@ export default function LokasiForm({ initial }: { initial: LocationsRow }) {
                   Hapus
                 </button>
               </div>
-              <IconPicker value={loc.iconName} onChange={(v) => updateLocation(i, { iconName: v })} />
-              <input
-                value={loc.title}
-                onChange={(e) => updateLocation(i, { title: e.target.value })}
-                placeholder="Nama lokasi"
-                className="w-full px-4 py-2.5 rounded-xl border border-gray-300 focus:outline-none focus:ring-2 focus:ring-surau-blue text-sm"
-              />
-              <textarea
-                value={loc.address}
-                onChange={(e) => updateLocation(i, { address: e.target.value })}
-                placeholder="Alamat"
-                rows={2}
-                className="w-full px-4 py-2.5 rounded-xl border border-gray-300 focus:outline-none focus:ring-2 focus:ring-surau-blue text-sm"
-              />
-              <input
-                value={loc.note}
-                onChange={(e) => updateLocation(i, { note: e.target.value })}
-                placeholder="Catatan singkat"
-                className="w-full px-4 py-2.5 rounded-xl border border-gray-300 focus:outline-none focus:ring-2 focus:ring-surau-blue text-sm"
-              />
+              <div>
+                <label className="text-xs font-semibold text-gray-500 block mb-1">Ikon</label>
+                <IconPicker value={loc.iconName} onChange={(v) => updateLocation(i, { iconName: v })} />
+              </div>
+              <FormField label="Nama Lokasi" value={loc.title} onChange={(v) => updateLocation(i, { title: v })} />
+              <FormField label="Alamat" value={loc.address} onChange={(v) => updateLocation(i, { address: v })} textarea rows={2} />
+              <FormField label="Catatan Singkat" hint="Kalimat pendek di bawah alamat, mis. jam operasional atau fungsi lokasi." value={loc.note} onChange={(v) => updateLocation(i, { note: v })} />
             </div>
           ))}
         </div>
@@ -113,20 +79,7 @@ export default function LokasiForm({ initial }: { initial: LocationsRow }) {
         </button>
       </div>
 
-      <div className="flex items-center gap-4">
-        <button
-          type="submit"
-          disabled={isPending}
-          className="bg-surau-blue hover:bg-blue-800 disabled:opacity-60 text-white font-bold px-6 py-2.5 rounded-xl transition-colors"
-        >
-          {isPending ? "Menyimpan..." : "Simpan Perubahan"}
-        </button>
-        {message && (
-          <span className={`text-sm font-semibold ${message.success ? "text-green-600" : "text-red-600"}`}>
-            {message.text}
-          </span>
-        )}
-      </div>
+      <SaveBar isPending={isPending} message={message} />
     </form>
   );
 }

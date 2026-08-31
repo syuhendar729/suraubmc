@@ -207,7 +207,7 @@ export default function AboutPageClient({
                 >
                   <ProgramIcon name={pillar.iconName} className="w-5 h-5 md:w-6 md:h-6" />
                   <span className="text-[9px] md:text-[10px] text-center leading-tight px-2 font-medium">
-                    {pillar.shortName}
+                    {pillar.title}
                   </span>
                 </button>
               );
@@ -215,70 +215,19 @@ export default function AboutPageClient({
           </div>
 
           {/* Card */}
-          <div className="bg-white rounded-[2rem] p-6 md:p-10 shadow-2xl relative overflow-hidden min-h-[500px] flex flex-col">
-            <div className="flex items-start justify-between gap-4 mb-6 flex-wrap">
-              <div className="flex items-center gap-4">
-                <div className="bg-[#1157b3] w-12 h-12 rounded-xl flex items-center justify-center text-[#ffcb2e] shrink-0">
-                  <ProgramIcon name={activePillar.iconName} />
-                </div>
-                <div>
-                  <span className="text-[10px] uppercase tracking-widest text-gray-400 font-bold">
-                    {activePillar.shortName}
-                  </span>
-                  <h2 className="text-xl md:text-2xl font-bold leading-tight mt-1">
-                    {activePillar.title}
-                  </h2>
-                </div>
+          <div className="bg-white rounded-[2rem] p-5 md:p-7 shadow-2xl relative overflow-hidden self-center w-full">
+            <div className="flex items-center gap-3 mb-3">
+              <div className="bg-[#1157b3] w-9 h-9 rounded-lg flex items-center justify-center text-[#ffcb2e] shrink-0">
+                <ProgramIcon name={activePillar.iconName} className="w-4 h-4" />
               </div>
-
-              <a href={activePillar.instagramLink} className="bg-[#ffcb2e] hover:bg-yellow-400 text-[#1157b3] text-xs font-bold py-2.5 px-4 rounded-full flex items-center gap-2 transition-colors shrink-0">
-                <svg className="w-4 h-4" fill="currentColor" viewBox="0 0 24 24"><path d="M12 2.163c3.204 0 3.584.012 4.85.07 3.252.148 4.771 1.691 4.919 4.919.058 1.265.069 1.645.069 4.849 0 3.205-.012 3.584-.069 4.849-.149 3.225-1.664 4.771-4.919 4.919-1.266.058-1.644.07-4.85.07-3.204 0-3.584-.012-4.849-.07-3.26-.149-4.771-1.699-4.919-4.92-.058-1.265-.07-1.644-.07-4.849 0-3.204.013-3.583.07-4.849.149-3.227 1.664-4.771 4.919-4.919 1.266-.057 1.645-.069 4.849-.069zM12 0C8.741 0 8.333.014 7.053.072 2.695.272.273 2.69.073 7.052.014 8.333 0 8.741 0 12c0 3.259.014 3.668.072 4.948.2 4.358 2.618 6.78 6.98 6.98C8.333 23.986 8.741 24 12 24c3.259 0 3.668-.014 4.948-.072 4.354-.2 6.782-2.618 6.979-6.98.059-1.28.073-1.689.073-4.948 0-3.259-.014-3.667-.072-4.947-.196-4.354-2.617-6.78-6.979-6.98C15.668.014 15.259 0 12 0zm0 5.838a6.162 6.162 0 100 12.324 6.162 6.162 0 000-12.324zM12 16a4 4 0 110-8 4 4 0 010 8zm6.406-11.845a1.44 1.44 0 100 2.881 1.44 1.44 0 000-2.881z"/></svg>
-                Instagram Surau BMC
-              </a>
+              <h2 className="text-base md:text-lg font-bold leading-tight">
+                {activePillar.title}
+              </h2>
             </div>
 
-            <p className="text-gray-600 text-sm leading-relaxed mb-6">
+            <p className="text-gray-600 text-xs md:text-sm leading-relaxed">
               {activePillar.description}
             </p>
-
-            {activePillar.stats.length > 0 && (
-              <div className="grid grid-cols-3 gap-3 mb-6">
-                {activePillar.stats.map((stat, i) => (
-                  <div key={i} className="bg-surau-cream p-3 md:p-4 rounded-xl text-center flex flex-col justify-center">
-                    <span className="text-xl md:text-2xl font-bold mb-1 text-[#1157b3]">{stat.value}</span>
-                    <span className="text-[9px] md:text-[10px] text-gray-500 font-medium leading-tight">{stat.label}</span>
-                  </div>
-                ))}
-              </div>
-            )}
-
-            {activePillar.checklist.length > 0 && (
-              <div className="grid grid-cols-1 md:grid-cols-2 gap-3 mb-8">
-                {activePillar.checklist.map((item, i) => (
-                  <div key={i} className="flex items-center gap-2 bg-surau-cream/50 px-3 py-2.5 rounded-lg border border-surau-cream">
-                    <svg className="w-4 h-4 text-[#1157b3] shrink-0" viewBox="0 0 20 20" fill="currentColor">
-                      <path fillRule="evenodd" d="M16.704 4.153a.75.75 0 01.143 1.052l-8 10.5a.75.75 0 01-1.127.075l-4.5-4.5a.75.75 0 011.06-1.06l3.894 3.893 7.48-9.817a.75.75 0 011.05-.143z" clipRule="evenodd" />
-                    </svg>
-                    <span className="text-xs md:text-sm font-medium text-gray-700">{item}</span>
-                  </div>
-                ))}
-              </div>
-            )}
-
-            <details className="mt-auto group border border-gray-200 rounded-xl bg-gray-50 cursor-pointer">
-              <summary className="flex items-center justify-between p-4 text-sm font-semibold text-gray-800 list-none">
-                <div className="flex items-center gap-3">
-                  <svg className="w-5 h-5 text-gray-400" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={2}><path strokeLinecap="round" strokeLinejoin="round" d="M17.657 16.657L13.414 20.9a1.998 1.998 0 01-2.827 0l-4.244-4.243a8 8 0 1111.314 0z" /><path strokeLinecap="round" strokeLinejoin="round" d="M15 11a3 3 0 11-6 0 3 3 0 016 0z" /></svg>
-                  Alamat {activePillar.shortName}
-                </div>
-                <span className="transition group-open:rotate-180">
-                  <svg fill="none" height="24" shapeRendering="geometricPrecision" stroke="currentColor" strokeLinecap="round" strokeLinejoin="round" strokeWidth="1.5" viewBox="0 0 24 24" width="24"><path d="M6 9l6 6 6-6"></path></svg>
-                </span>
-              </summary>
-              <p className="text-gray-500 text-sm px-4 pb-4 pt-1 ml-8">
-                {activePillar.address}
-              </p>
-            </details>
           </div>
         </div>
       </section>

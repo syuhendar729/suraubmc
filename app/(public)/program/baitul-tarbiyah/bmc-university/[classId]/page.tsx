@@ -8,7 +8,8 @@ import ProgramIcon from "../../../ProgramIcon";
 import ImageGallery from "../ImageGallery";
 import ShareButton from "../ShareButton";
 import { bmcCategories, bmcClasses, getBMCClass } from "../classesData";
-import { contactData } from "../../../../data/contactData";
+import { getContactInfo } from "../../../../../../lib/contact/queries";
+import { whatsappLink } from "../../../../../../lib/contact/links";
 
 const MIN_INFAQ = "Rp 10.000";
 
@@ -28,11 +29,10 @@ export default async function BMCClassDetailPage({
     notFound();
   }
 
+  const contactData = await getContactInfo();
   const category = bmcCategories.find((c) => c.id === kelas.category);
-  const waMessage = encodeURIComponent(
-    `Assalamu'alaikum, saya ingin mendaftar kelas "${kelas.title}" di BMC University (infaq mulai ${MIN_INFAQ}).`
-  );
-  const waLink = `${contactData.whatsapp}?text=${waMessage}`;
+  const waMessage = `Assalamu'alaikum, saya ingin mendaftar kelas "${kelas.title}" di BMC University (infaq mulai ${MIN_INFAQ}).`;
+  const waLink = whatsappLink(contactData.whatsapp_number, waMessage);
 
   return (
     <div className="bg-surau-cream text-slate-900 min-h-screen py-16 px-4 md:px-12 lg:px-20">

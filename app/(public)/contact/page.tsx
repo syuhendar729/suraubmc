@@ -1,27 +1,27 @@
 // File: src/app/contact/page.tsx
 
 import Image from 'next/image';
-import Link from 'next/link';
+import { getContactInfo } from '../../../lib/contact/queries';
+import { whatsappLink, instagramLink } from '../../../lib/contact/links';
 
-// Pastikan path import ini sesuai dengan lokasi folder data Anda
-import { contactData } from '../data/contactData'; 
+export default async function ContactPage() {
+  const contactData = await getContactInfo();
 
-export default function ContactPage() {
   return (
     <div className="min-h-screen pb-24">
-      
+
       {/* --- HERO SECTION --- */}
       <section className="relative w-full h-[40vh] md:h-[50vh] flex items-center justify-center overflow-hidden shadow-lg">
-        <Image 
-          src="/history.jpg" 
-          alt="Kontak Surau BMC" 
+        <Image
+          src="/history.jpg"
+          alt="Kontak Surau BMC"
           fill
           className="object-cover"
           priority
         />
         {/* Overlay gelap biru agar estetis */}
         <div className="absolute inset-0 bg-surau-blue/70"></div>
-        
+
         <div className="relative z-10 text-center px-4">
           <span className="text-surau-new-yellow font-bold tracking-widest text-sm md:text-base uppercase mb-3 block">
             — Mari Terhubung
@@ -34,7 +34,7 @@ export default function ContactPage() {
 
       {/* --- CONTENT SECTION --- */}
       <section className="max-w-4xl mx-auto px-6 pt-16 md:pt-20">
-        
+
         {/* Judul Bagian */}
         <div className="mb-10 text-center md:text-left">
           <h2 className="text-3xl md:text-4xl font-extrabold text-surau-blue relative inline-block">
@@ -45,13 +45,13 @@ export default function ContactPage() {
 
         {/* --- GRID TOMBOL KONTAK --- */}
         <div className="flex flex-col gap-8">
-          
+
           {/* Baris 1: WhatsApp & Instagram */}
           <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
-            
+
             {/* Kartu WhatsApp */}
-            <a 
-              href={contactData.whatsapp}
+            <a
+              href={whatsappLink(contactData.whatsapp_number)}
               target="_blank"
               rel="noopener noreferrer"
               className="group bg-white border border-gray-100 rounded-3xl p-8 flex flex-col items-center justify-center gap-4 shadow-sm hover:shadow-xl hover:-translate-y-1 hover:border-green-200 transition-all duration-300 text-center"
@@ -68,8 +68,8 @@ export default function ContactPage() {
             </a>
 
             {/* Kartu Instagram */}
-            <a 
-              href={contactData.instagram}
+            <a
+              href={instagramLink(contactData.instagram_username)}
               target="_blank"
               rel="noopener noreferrer"
               className="group bg-white border border-gray-100 rounded-3xl p-8 flex flex-col items-center justify-center gap-4 shadow-sm hover:shadow-xl hover:-translate-y-1 hover:border-pink-200 transition-all duration-300 text-center"
@@ -105,12 +105,12 @@ export default function ContactPage() {
                 Memuat peta...
               </div>
 
-              {/* Iframe Google Maps mengambil link dari file data */}
-              <iframe 
-                src={contactData.mapUrl} 
-                className="absolute top-0 left-0 w-full h-full border-0 z-10 opacity-90 group-hover:opacity-100 transition-opacity duration-500" 
-                allowFullScreen={true} 
-                loading="lazy" 
+              {/* Iframe Google Maps mengambil link dari database */}
+              <iframe
+                src={contactData.map_url}
+                className="absolute top-0 left-0 w-full h-full border-0 z-10 opacity-90 group-hover:opacity-100 transition-opacity duration-500"
+                allowFullScreen={true}
+                loading="lazy"
                 referrerPolicy="no-referrer-when-downgrade"
               ></iframe>
             </div>

@@ -8,7 +8,7 @@ export default async function PilarAdminPage() {
     <div>
       <h1 className="text-2xl font-extrabold text-slate-900 mb-1">Lima Pilar</h1>
       <p className="text-gray-500 text-sm mb-6">
-        Kelola lima Baitul beserta statistik dan checklist masing-masing.
+        Kelola judul section dan isi dari 5 pilar (Baitul) Surau BMC.
       </p>
       <PilarForm initial={fivePillars} />
     </div>

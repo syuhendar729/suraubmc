@@ -2,6 +2,7 @@
 
 import { useState, useTransition } from "react";
 import type { SixValuesRow, SixValue } from "../../../../../lib/about/types";
+import { FormField, FormSection, SaveBar } from "../../components/FormField";
 import { updateSixValues } from "./actions";
 
 export default function NilaiForm({ initial }: { initial: SixValuesRow }) {
@@ -37,40 +38,20 @@ export default function NilaiForm({ initial }: { initial: SixValuesRow }) {
 
   return (
     <form onSubmit={handleSubmit} className="max-w-4xl">
-      <div className="bg-white rounded-2xl p-6 shadow-sm border border-gray-100 mb-6 flex flex-col gap-4">
+      <FormSection title="Judul Section" description='Tampil di atas grid enam nilai "Shaleh Bermanfaat".'>
         <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
-          <div>
-            <label className="text-sm font-semibold text-slate-700 block mb-1.5">Eyebrow</label>
-            <input
-              value={row.header_eyebrow}
-              onChange={(e) => setRow({ ...row, header_eyebrow: e.target.value })}
-              className="w-full px-4 py-2.5 rounded-xl border border-gray-300 focus:outline-none focus:ring-2 focus:ring-surau-blue"
-            />
-          </div>
-          <div>
-            <label className="text-sm font-semibold text-slate-700 block mb-1.5">Judul</label>
-            <input
-              value={row.header_title}
-              onChange={(e) => setRow({ ...row, header_title: e.target.value })}
-              className="w-full px-4 py-2.5 rounded-xl border border-gray-300 focus:outline-none focus:ring-2 focus:ring-surau-blue"
-            />
-          </div>
-          <div>
-            <label className="text-sm font-semibold text-slate-700 block mb-1.5">Deskripsi</label>
-            <input
-              value={row.header_description}
-              onChange={(e) => setRow({ ...row, header_description: e.target.value })}
-              className="w-full px-4 py-2.5 rounded-xl border border-gray-300 focus:outline-none focus:ring-2 focus:ring-surau-blue"
-            />
-          </div>
+          <FormField label="Eyebrow" hint='Label kecil di atas judul, mis. "CORE VALUE"' value={row.header_eyebrow} onChange={(v) => setRow({ ...row, header_eyebrow: v })} />
+          <FormField label="Judul" value={row.header_title} onChange={(v) => setRow({ ...row, header_title: v })} />
+          <FormField label="Deskripsi" value={row.header_description} onChange={(v) => setRow({ ...row, header_description: v })} />
         </div>
-      </div>
+      </FormSection>
 
-      <div className="bg-white rounded-2xl p-6 shadow-sm border border-gray-100 mb-6">
-        <h2 className="font-bold text-slate-900 mb-4">Enam Nilai</h2>
+      <div className="mb-6">
+        <h2 className="font-bold text-slate-900 mb-1">Enam Nilai</h2>
+        <p className="text-xs text-gray-400 mb-4">Kartu-kartu nilai yang tampil dalam grid.</p>
         <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
           {row.values.map((value, i) => (
-            <div key={value.id} className="border border-gray-200 rounded-xl p-4 flex flex-col gap-3">
+            <div key={value.id} className="bg-white rounded-2xl p-4 shadow-sm border border-gray-100 flex flex-col gap-3">
               <div className="flex items-center justify-between">
                 <span className="text-xs font-bold uppercase text-gray-400">Nilai {i + 1}</span>
                 <button
@@ -81,19 +62,8 @@ export default function NilaiForm({ initial }: { initial: SixValuesRow }) {
                   Hapus
                 </button>
               </div>
-              <input
-                value={value.title}
-                onChange={(e) => updateValue(i, { title: e.target.value })}
-                placeholder="Judul nilai"
-                className="w-full px-4 py-2.5 rounded-xl border border-gray-300 focus:outline-none focus:ring-2 focus:ring-surau-blue text-sm"
-              />
-              <textarea
-                value={value.description}
-                onChange={(e) => updateValue(i, { description: e.target.value })}
-                placeholder="Deskripsi"
-                rows={2}
-                className="w-full px-4 py-2.5 rounded-xl border border-gray-300 focus:outline-none focus:ring-2 focus:ring-surau-blue text-sm"
-              />
+              <FormField label="Judul" value={value.title} onChange={(v) => updateValue(i, { title: v })} />
+              <FormField label="Deskripsi" value={value.description} onChange={(v) => updateValue(i, { description: v })} textarea />
             </div>
           ))}
         </div>
@@ -102,20 +72,7 @@ export default function NilaiForm({ initial }: { initial: SixValuesRow }) {
         </button>
       </div>
 
-      <div className="flex items-center gap-4">
-        <button
-          type="submit"
-          disabled={isPending}
-          className="bg-surau-blue hover:bg-blue-800 disabled:opacity-60 text-white font-bold px-6 py-2.5 rounded-xl transition-colors"
-        >
-          {isPending ? "Menyimpan..." : "Simpan Perubahan"}
-        </button>
-        {message && (
-          <span className={`text-sm font-semibold ${message.success ? "text-green-600" : "text-red-600"}`}>
-            {message.text}
-          </span>
-        )}
-      </div>
+      <SaveBar isPending={isPending} message={message} />
     </form>
   );
 }

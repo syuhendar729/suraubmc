@@ -2,6 +2,8 @@
 
 import { useState, useTransition } from "react";
 import type { HistoryRow } from "../../../../../lib/about/types";
+import { FormField, FormSection, SaveBar } from "../../components/FormField";
+import ImageUploader from "../../components/ImageUploader";
 import { updateHistory } from "./actions";
 
 export default function HistoryForm({ initial }: { initial: HistoryRow }) {
@@ -34,89 +36,60 @@ export default function HistoryForm({ initial }: { initial: HistoryRow }) {
 
   return (
     <form onSubmit={handleSubmit} className="max-w-3xl">
-      <div className="bg-white rounded-2xl p-6 shadow-sm border border-gray-100 mb-6 flex flex-col gap-5">
-        <div>
-          <label className="text-sm font-semibold text-slate-700 block mb-1.5">Label</label>
-          <input
-            value={row.header_label}
-            onChange={(e) => setRow({ ...row, header_label: e.target.value })}
-            className="w-full px-4 py-2.5 rounded-xl border border-gray-300 focus:outline-none focus:ring-2 focus:ring-surau-blue"
-          />
-        </div>
-        <div>
-          <label className="text-sm font-semibold text-slate-700 block mb-1.5">Judul</label>
-          <input
-            value={row.header_title}
-            onChange={(e) => setRow({ ...row, header_title: e.target.value })}
-            className="w-full px-4 py-2.5 rounded-xl border border-gray-300 focus:outline-none focus:ring-2 focus:ring-surau-blue"
-          />
-        </div>
+      <FormSection title="Judul Section" description="Tampil di section Sejarah pada halaman About.">
+        <FormField
+          label="Label"
+          hint='Teks kecil di atas judul, mis. "— TENTANG KAMI"'
+          value={row.header_label}
+          onChange={(v) => setRow({ ...row, header_label: v })}
+        />
+        <FormField label="Judul" value={row.header_title} onChange={(v) => setRow({ ...row, header_title: v })} />
+      </FormSection>
 
-        <div>
-          <label className="text-sm font-semibold text-slate-700 block mb-1.5">Paragraf Sejarah</label>
-          <div className="flex flex-col gap-3">
-            {row.content.map((paragraph, i) => (
-              <div key={i} className="flex gap-2 items-start">
-                <textarea
-                  value={paragraph}
-                  onChange={(e) => updateParagraph(i, e.target.value)}
-                  rows={3}
-                  className="flex-1 px-4 py-2.5 rounded-xl border border-gray-300 focus:outline-none focus:ring-2 focus:ring-surau-blue text-sm"
-                />
-                <button
-                  type="button"
-                  onClick={() => removeParagraph(i)}
-                  className="text-red-500 hover:text-red-700 text-xs font-semibold px-2 py-1"
-                >
-                  Hapus
-                </button>
-              </div>
-            ))}
-          </div>
-          <button
-            type="button"
-            onClick={addParagraph}
-            className="mt-3 text-sm font-semibold text-surau-blue hover:underline"
-          >
-            + Tambah paragraf
-          </button>
+      <FormSection title="Paragraf Sejarah" description="Setiap baris menjadi satu paragraf terpisah di halaman.">
+        <div className="flex flex-col gap-3">
+          {row.content.map((paragraph, i) => (
+            <div key={i} className="flex gap-2 items-start">
+              <textarea
+                value={paragraph}
+                onChange={(e) => updateParagraph(i, e.target.value)}
+                rows={3}
+                className="flex-1 px-4 py-2.5 rounded-xl border border-gray-300 focus:outline-none focus:ring-2 focus:ring-surau-blue text-sm"
+              />
+              <button
+                type="button"
+                onClick={() => removeParagraph(i)}
+                className="text-red-500 hover:text-red-700 text-xs font-semibold px-2 py-1"
+              >
+                Hapus
+              </button>
+            </div>
+          ))}
         </div>
-
-        <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-          <div>
-            <label className="text-sm font-semibold text-slate-700 block mb-1.5">Path Gambar</label>
-            <input
-              value={row.image_src}
-              onChange={(e) => setRow({ ...row, image_src: e.target.value })}
-              className="w-full px-4 py-2.5 rounded-xl border border-gray-300 focus:outline-none focus:ring-2 focus:ring-surau-blue"
-              placeholder="/history.jpg"
-            />
-          </div>
-          <div>
-            <label className="text-sm font-semibold text-slate-700 block mb-1.5">Alt Text Gambar</label>
-            <input
-              value={row.image_alt}
-              onChange={(e) => setRow({ ...row, image_alt: e.target.value })}
-              className="w-full px-4 py-2.5 rounded-xl border border-gray-300 focus:outline-none focus:ring-2 focus:ring-surau-blue"
-            />
-          </div>
-        </div>
-      </div>
-
-      <div className="flex items-center gap-4">
         <button
-          type="submit"
-          disabled={isPending}
-          className="bg-surau-blue hover:bg-blue-800 disabled:opacity-60 text-white font-bold px-6 py-2.5 rounded-xl transition-colors"
+          type="button"
+          onClick={addParagraph}
+          className="text-sm font-semibold text-surau-blue hover:underline self-start"
         >
-          {isPending ? "Menyimpan..." : "Simpan Perubahan"}
+          + Tambah paragraf
         </button>
-        {message && (
-          <span className={`text-sm font-semibold ${message.success ? "text-green-600" : "text-red-600"}`}>
-            {message.text}
-          </span>
-        )}
-      </div>
+      </FormSection>
+
+      <FormSection title="Gambar Sejarah">
+        <ImageUploader
+          value={row.image_src}
+          onChange={(v) => setRow({ ...row, image_src: v })}
+          folder="about/history"
+        />
+        <FormField
+          label="Alt Text Gambar"
+          hint="Deskripsi singkat gambar untuk aksesibilitas & SEO."
+          value={row.image_alt}
+          onChange={(v) => setRow({ ...row, image_alt: v })}
+        />
+      </FormSection>
+
+      <SaveBar isPending={isPending} message={message} />
     </form>
   );
 }
