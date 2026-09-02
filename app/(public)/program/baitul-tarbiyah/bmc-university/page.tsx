@@ -3,10 +3,14 @@
 // tiap kategori punya grid kelas yang bisa diklik untuk lihat detailnya.
 
 import Link from "next/link";
+import Image from "next/image";
 import ProgramIcon from "../../ProgramIcon";
-import { bmcCategories, bmcClasses } from "./classesData";
+import { bmcCategories } from "./categories";
+import { getBmcClasses } from "../../../../../lib/bmc/queries";
 
-export default function BMCUniversityPage() {
+export default async function BMCUniversityPage() {
+  const bmcClasses = await getBmcClasses();
+
   return (
     <div className="bg-surau-cream text-slate-900 min-h-screen">
       <section className="py-20 px-4 md:px-12 lg:px-20">
@@ -64,8 +68,12 @@ export default function BMCUniversityPage() {
                       href={`/program/baitul-tarbiyah/bmc-university/${kelas.id}`}
                       className="group bg-white rounded-3xl border border-gray-100 shadow-sm hover:shadow-xl transition-shadow duration-300 overflow-hidden flex flex-col"
                     >
-                      <div className="aspect-square bg-gradient-to-br from-surau-blue to-teal-500 flex items-center justify-center">
-                        <ProgramIcon name={kelas.iconName} className="w-12 h-12 text-white" />
+                      <div className="relative aspect-square bg-gradient-to-br from-surau-blue to-teal-500 flex items-center justify-center overflow-hidden">
+                        {kelas.images[0] ? (
+                          <Image src={kelas.images[0]} alt={kelas.title} fill className="object-cover" sizes="(max-width: 768px) 50vw, 25vw" />
+                        ) : (
+                          <ProgramIcon name={kelas.icon_name} className="w-12 h-12 text-white" />
+                        )}
                       </div>
                       <div className="p-5 flex flex-col flex-grow">
                         <span className="inline-block bg-surau-blue/10 text-surau-blue font-bold text-[10px] uppercase tracking-wide px-3 py-1 rounded-full mb-3 w-fit">
@@ -75,7 +83,7 @@ export default function BMCUniversityPage() {
                           {kelas.title}
                         </h3>
                         <p className="text-gray-500 text-xs leading-relaxed flex-grow">
-                          {kelas.shortDescription}
+                          {kelas.short_description}
                         </p>
                         <span className="text-surau-blue font-bold text-xs inline-flex items-center gap-1 mt-4">
                           Lihat Detail

@@ -7,15 +7,11 @@ import { notFound } from "next/navigation";
 import ProgramIcon from "../../../ProgramIcon";
 import ImageGallery from "../ImageGallery";
 import ShareButton from "../ShareButton";
-import { bmcCategories, bmcClasses, getBMCClass } from "../classesData";
-import { getContactInfo } from "../../../../../../lib/contact/queries";
-import { whatsappLink } from "../../../../../../lib/contact/links";
+import RegisterButton from "./RegisterButton";
+import { bmcCategories } from "../categories";
+import { getBmcClass, getBmcPaymentInfo } from "../../../../../../lib/bmc/queries";
 
 const MIN_INFAQ = "Rp 10.000";
-
-export function generateStaticParams() {
-  return bmcClasses.map((kelas) => ({ classId: kelas.id }));
-}
 
 export default async function BMCClassDetailPage({
   params,
@@ -23,16 +19,14 @@ export default async function BMCClassDetailPage({
   params: Promise<{ classId: string }>;
 }) {
   const { classId } = await params;
-  const kelas = getBMCClass(classId);
+  const kelas = await getBmcClass(classId);
 
   if (!kelas) {
     notFound();
   }
 
-  const contactData = await getContactInfo();
+  const paymentInfo = await getBmcPaymentInfo();
   const category = bmcCategories.find((c) => c.id === kelas.category);
-  const waMessage = `Assalamu'alaikum, saya ingin mendaftar kelas "${kelas.title}" di BMC University (infaq mulai ${MIN_INFAQ}).`;
-  const waLink = whatsappLink(contactData.whatsapp_number, waMessage);
 
   return (
     <div className="bg-surau-cream text-slate-900 min-h-screen py-16 px-4 md:px-12 lg:px-20">
@@ -83,17 +77,10 @@ export default async function BMCClassDetailPage({
               </span>
             </div>
 
-            <a
-              href={waLink}
-              target="_blank"
-              rel="noopener noreferrer"
-              className="block w-full text-center bg-surau-new-yellow hover:bg-yellow-400 text-surau-blue font-bold px-8 py-3.5 rounded-full shadow-md transition-transform hover:-translate-y-1 mb-6"
-            >
-              Daftar & Infaq (mulai {MIN_INFAQ})
-            </a>
+            <RegisterButton classId={kelas.id} className={kelas.title} paymentInfo={paymentInfo} />
 
             <div className="bg-white rounded-2xl p-5 border border-gray-100 shadow-sm text-sm text-gray-500 leading-relaxed">
-              Pendaftaran kelas ini dilakukan lewat WhatsApp admin Surau BMC. Infaq minimal{" "}
+              Isi form pendaftaran dan lampirkan bukti infaq. Infaq minimal{" "}
               <strong className="text-slate-900 font-semibold">{MIN_INFAQ}</strong> per kelas yang diikuti, sebagai
               bentuk kemandirian dan keberkahan bersama dalam program pelatihan BMC University.
             </div>
