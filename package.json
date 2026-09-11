@@ -11,6 +11,7 @@
   "dependencies": {
     "@supabase/ssr": "^0.12.5",
     "@supabase/supabase-js": "^2.109.0",
+    "@uiw/react-md-editor": "^4.1.2",
     "gray-matter": "^4.0.3",
     "marked": "^18.0.10",
     "next": "16.2.10",
