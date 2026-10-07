@@ -8,10 +8,14 @@ export default function RegisterButton({
   classId,
   className,
   paymentInfo,
+  minInfaq,
+  infaqOptions,
 }: {
   classId: string;
   className: string;
   paymentInfo: BmcPaymentInfo;
+  minInfaq: number;
+  infaqOptions: number[];
 }) {
   const [open, setOpen] = useState(false);
 
@@ -29,6 +33,8 @@ export default function RegisterButton({
           classId={classId}
           className={className}
           paymentInfo={paymentInfo}
+          minInfaq={minInfaq}
+          infaqOptions={infaqOptions}
           onClose={() => setOpen(false)}
         />
       )}

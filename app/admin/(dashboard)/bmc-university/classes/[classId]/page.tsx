@@ -23,6 +23,8 @@ export default async function BmcClassDetailAdminPage({
         short_description: "",
         description: [] as string[],
         highlights: [] as { iconName: string; text: string }[],
+        min_infaq: 10000,
+        infaq_options: [10000, 25000, 50000, 100000, 200000],
       }
     : await getBmcClass(classId);
 

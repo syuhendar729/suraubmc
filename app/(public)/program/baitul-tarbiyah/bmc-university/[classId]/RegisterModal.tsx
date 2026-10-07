@@ -5,8 +5,6 @@ import Image from "next/image";
 import type { BmcPaymentInfo } from "../../../../../../lib/bmc/types";
 import { registerForClass, type RegisterState } from "./actions";
 
-const INFAQ_PRESETS = [10000, 25000, 50000, 100000, 200000];
-
 function formatRupiah(value: number) {
   return `Rp ${value.toLocaleString("id-ID")}`;
 }
@@ -15,11 +13,15 @@ export default function RegisterModal({
   classId,
   className,
   paymentInfo,
+  minInfaq,
+  infaqOptions,
   onClose,
 }: {
   classId: string;
   className: string;
   paymentInfo: BmcPaymentInfo;
+  minInfaq: number;
+  infaqOptions: number[];
   onClose: () => void;
 }) {
   const [state, formAction, isPending] = useActionState<RegisterState, FormData>(
@@ -33,7 +35,7 @@ export default function RegisterModal({
   // --- Section 1 state ---
   const [name, setName] = useState("");
   const [phone, setPhone] = useState("");
-  const [amount, setAmount] = useState<number | "">(INFAQ_PRESETS[0]);
+  const [amount, setAmount] = useState<number | "">(infaqOptions[0] ?? minInfaq);
   const [customAmount, setCustomAmount] = useState(false);
   const [reason, setReason] = useState("");
 
@@ -67,6 +69,10 @@ export default function RegisterModal({
   const goToStep2 = () => {
     if (!name.trim() || !phone.trim() || !reason.trim() || !amount || Number(amount) <= 0) {
       setStepError("Mohon lengkapi Nama, No. WA, Komitmen Infaq, dan Alasan terlebih dahulu.");
+      return;
+    }
+    if (Number(amount) < minInfaq) {
+      setStepError(`Nominal infaq minimal ${formatRupiah(minInfaq)}.`);
       return;
     }
     setStepError(null);
@@ -179,7 +185,7 @@ export default function RegisterModal({
             <div>
               <label className="text-sm font-semibold text-slate-700 block mb-1.5">Komitmen Infaq</label>
               <div className="flex flex-wrap gap-2 mb-2">
-                {INFAQ_PRESETS.map((preset) => (
+                {infaqOptions.map((preset) => (
                   <button
                     key={preset}
                     type="button"
@@ -214,10 +220,10 @@ export default function RegisterModal({
               {customAmount && (
                 <input
                   type="number"
-                  min={1}
+                  min={minInfaq}
                   value={amount}
                   onChange={(e) => setAmount(e.target.value ? Number(e.target.value) : "")}
-                  placeholder="Masukkan nominal (Rp)"
+                  placeholder={`Minimal ${formatRupiah(minInfaq)}`}
                   className="w-full px-4 py-2.5 rounded-xl border border-gray-300 focus:outline-none focus:ring-2 focus:ring-surau-blue text-sm"
                 />
               )}

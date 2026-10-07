@@ -7,6 +7,14 @@ import type { BmcClass } from "../../../../../lib/bmc/types";
 export async function saveClass(kelas: BmcClass, isNew: boolean) {
   const supabase = await createClient();
 
+  if (!Number.isFinite(kelas.min_infaq) || kelas.min_infaq <= 0) {
+    return { success: false, message: "Nominal minimal infaq harus lebih dari 0." };
+  }
+  kelas.infaq_options = Array.from(
+    new Set(kelas.infaq_options.filter((n) => Number.isFinite(n) && n >= kelas.min_infaq))
+  ).sort((a, b) => a - b);
+  if (kelas.infaq_options.length === 0) kelas.infaq_options = [kelas.min_infaq];
+
   if (isNew) {
     const { error } = await supabase.from("bmc_classes").insert(kelas);
     if (error) {
@@ -25,6 +33,8 @@ export async function saveClass(kelas: BmcClass, isNew: boolean) {
         short_description: kelas.short_description,
         description: kelas.description,
         highlights: kelas.highlights,
+        min_infaq: kelas.min_infaq,
+        infaq_options: kelas.infaq_options,
       })
       .eq("id", kelas.id);
     if (error) {

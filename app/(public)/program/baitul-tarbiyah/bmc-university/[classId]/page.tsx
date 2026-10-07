@@ -11,8 +11,6 @@ import RegisterButton from "./RegisterButton";
 import { bmcCategories } from "../categories";
 import { getBmcClass, getBmcPaymentInfo } from "../../../../../../lib/bmc/queries";
 
-const MIN_INFAQ = "Rp 10.000";
-
 export default async function BMCClassDetailPage({
   params,
 }: {
@@ -27,6 +25,7 @@ export default async function BMCClassDetailPage({
 
   const paymentInfo = await getBmcPaymentInfo();
   const category = bmcCategories.find((c) => c.id === kelas.category);
+  const MIN_INFAQ = `Rp ${kelas.min_infaq.toLocaleString("id-ID")}`;
 
   return (
     <div className="bg-surau-cream text-slate-900 min-h-screen py-16 px-4 md:px-12 lg:px-20">
@@ -77,7 +76,13 @@ export default async function BMCClassDetailPage({
               </span>
             </div>
 
-            <RegisterButton classId={kelas.id} className={kelas.title} paymentInfo={paymentInfo} />
+            <RegisterButton
+              classId={kelas.id}
+              className={kelas.title}
+              paymentInfo={paymentInfo}
+              minInfaq={kelas.min_infaq}
+              infaqOptions={kelas.infaq_options}
+            />
 
             <div className="bg-white rounded-2xl p-5 border border-gray-100 shadow-sm text-sm text-gray-500 leading-relaxed">
               Isi form pendaftaran dan lampirkan bukti infaq. Infaq minimal{" "}

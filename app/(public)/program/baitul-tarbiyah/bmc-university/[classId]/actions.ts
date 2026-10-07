@@ -50,6 +50,21 @@ export async function registerForClass(
 
   const supabase = await createClient();
 
+  const { data: kelas, error: kelasError } = await supabase
+    .from("bmc_classes")
+    .select("min_infaq")
+    .eq("id", classId)
+    .maybeSingle();
+  if (kelasError || !kelas) {
+    return { success: false, message: "Kelas tidak ditemukan." };
+  }
+  if (infaqAmount < kelas.min_infaq) {
+    return {
+      success: false,
+      message: `Nominal infaq minimal Rp ${Number(kelas.min_infaq).toLocaleString("id-ID")}.`,
+    };
+  }
+
   const ext = proofImage.name.split(".").pop() || "jpg";
   const path = `${classId}/${Date.now()}-${Math.random().toString(36).slice(2, 8)}.${ext}`;
 

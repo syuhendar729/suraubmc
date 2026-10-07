@@ -14,6 +14,8 @@ export interface BmcClass {
   short_description: string;
   description: string[];
   highlights: BmcHighlight[];
+  min_infaq: number;
+  infaq_options: number[];
 }
 
 export interface BmcPaymentInfo {

@@ -45,6 +45,16 @@ export default function ClassForm({ initial, isNew }: { initial: BmcClass; isNew
   const addHighlight = () => set("highlights", [...kelas.highlights, { iconName: "sparkles", text: "" }]);
   const removeHighlight = (index: number) => set("highlights", kelas.highlights.filter((_, i) => i !== index));
 
+  const updateInfaqOption = (index: number, value: number) => {
+    set("infaq_options", kelas.infaq_options.map((n, i) => (i === index ? value : n)));
+  };
+  const addInfaqOption = () => {
+    const last = kelas.infaq_options[kelas.infaq_options.length - 1] ?? kelas.min_infaq;
+    set("infaq_options", [...kelas.infaq_options, last * 2]);
+  };
+  const removeInfaqOption = (index: number) =>
+    set("infaq_options", kelas.infaq_options.filter((_, i) => i !== index));
+
   const handleSubmit = (e: React.FormEvent) => {
     e.preventDefault();
     startTransition(async () => {
@@ -104,6 +114,49 @@ export default function ClassForm({ initial, isNew }: { initial: BmcClass; isNew
         <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
           <FormField label="Jadwal" value={kelas.schedule} onChange={(v) => set("schedule", v)} />
           <FormField label="Lokasi" value={kelas.location} onChange={(v) => set("location", v)} />
+        </div>
+      </FormSection>
+
+      <FormSection
+        title="Infaq Pendaftaran"
+        description="Nominal infaq yang ditampilkan di popup pendaftaran kelas ini. Nominal di bawah minimal akan otomatis dibuang saat disimpan."
+      >
+        <div>
+          <label className="text-sm font-semibold text-slate-700 block mb-1">Nominal Minimal (Rp)</label>
+          <p className="text-xs text-gray-400 mb-1.5">
+            Tampil sebagai &quot;Infaq mulai Rp ...&quot; dan jadi batas bawah, termasuk untuk input nominal &quot;Lainnya&quot;.
+          </p>
+          <input
+            type="number"
+            min={1}
+            value={kelas.min_infaq}
+            onChange={(e) => set("min_infaq", Number(e.target.value))}
+            className="w-full md:w-60 px-4 py-2.5 rounded-xl border border-gray-300 focus:outline-none focus:ring-2 focus:ring-surau-blue text-sm"
+          />
+        </div>
+        <div>
+          <label className="text-sm font-semibold text-slate-700 block mb-1">Pilihan Nominal</label>
+          <p className="text-xs text-gray-400 mb-1.5">Ditampilkan sebagai tombol pilihan cepat (pilihan pertama jadi default).</p>
+          <div className="flex flex-col gap-2">
+            {kelas.infaq_options.map((amount, i) => (
+              <div key={i} className="flex items-center gap-2">
+                <span className="text-sm text-gray-500">Rp</span>
+                <input
+                  type="number"
+                  min={kelas.min_infaq}
+                  value={amount}
+                  onChange={(e) => updateInfaqOption(i, Number(e.target.value))}
+                  className="w-full md:w-60 px-4 py-2.5 rounded-xl border border-gray-300 focus:outline-none focus:ring-2 focus:ring-surau-blue text-sm"
+                />
+                <button type="button" onClick={() => removeInfaqOption(i)} className="text-red-500 hover:text-red-700 text-xs font-semibold px-2">
+                  Hapus
+                </button>
+              </div>
+            ))}
+          </div>
+          <button type="button" onClick={addInfaqOption} className="text-sm font-semibold text-surau-blue hover:underline mt-3">
+            + Tambah pilihan nominal
+          </button>
         </div>
       </FormSection>
 

@@ -13,6 +13,8 @@ create table if not exists bmc_classes (
   short_description text not null,
   description jsonb not null default '[]',
   highlights jsonb not null default '[]',
+  min_infaq bigint not null default 10000 check (min_infaq > 0),
+  infaq_options jsonb not null default '[10000, 25000, 50000, 100000, 200000]',
   created_at timestamptz not null default now()
 );
 
