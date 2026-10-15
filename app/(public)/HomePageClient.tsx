@@ -59,7 +59,7 @@ export default function HomePageClient({
       {/* --- 1. BAGIAN ATAS (Hero Section) --- */}
       <section className="max-w-7xl mx-auto px-4 md:px-8 w-full z-10">
         <div className="grid grid-cols-1 lg:grid-cols-3 gap-6">
-          <div className="lg:col-span-2 bg-surau-blue rounded-3xl p-8 md:p-10 flex flex-col md:flex-row items-center gap-8 shadow-lg">
+          <div className="lg:col-span-2 bg-blue-card rounded-3xl p-8 md:p-10 flex flex-col md:flex-row items-center gap-8 shadow-lg">
             <div className="flex flex-col items-start w-full md:w-1/2">
               <h1 className="text-2xl md:text-3xl lg:text-4xl font-extrabold text-white leading-tight mb-4">
                 {heroLeft.title}

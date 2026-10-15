@@ -95,7 +95,7 @@ export default function Footer() {
       </div>
 
       {/* Bagian Bawah Footer (Biru Tua dengan Garis Kuning Atas) */}
-      <div className="bg-surau-blue py-4 px-6 text-center border-t-4 border-surau-new-yellow">
+      <div className="bg-blue-bar py-4 px-6 text-center border-t-4 border-surau-new-yellow">
         <p className="text-white text-xs md:text-sm font-medium">
           {copyright}
         </p>

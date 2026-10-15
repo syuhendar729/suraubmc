@@ -23,7 +23,7 @@ export default function Navbar() {
   };
 
   return (
-    <nav className="bg-surau-blue p-4 px-6 md:p-6 md:px-12 lg:px-20 border-b border-white/20 sticky top-0 z-50 shadow-md">
+    <nav className="bg-navbar backdrop-blur-sm p-4 px-6 md:p-6 md:px-12 lg:px-20 border-b border-white/20 sticky top-0 z-50 shadow-md">
       <div className="flex items-center justify-between">
         
         {/* Bagian Kiri: Logo */}
@@ -128,6 +128,7 @@ export default function Navbar() {
           </li>
 
           <li><Link href="/contact" className="text-white font-medium hover:text-surau-new-yellow transition-colors">Kontak</Link></li>
+          <li><Link href="/agenda" className="text-white font-medium hover:text-surau-new-yellow transition-colors">Agenda</Link></li>
           <li><Link href="/article" className="text-white font-medium hover:text-surau-new-yellow transition-colors">Artikel</Link></li>
         </ul>
 
@@ -154,7 +155,7 @@ export default function Navbar() {
 
       {/* --- MENU DROPDOWN MOBILE --- */}
       {isMobileMenuOpen && (
-        <div className="absolute top-full left-0 w-full bg-surau-blue border-t border-white/20 shadow-2xl md:hidden flex flex-col pt-2 pb-6 px-6 gap-4">
+        <div className="absolute top-full left-0 w-full bg-navbar-menu backdrop-blur-sm border-t border-white/20 shadow-2xl md:hidden flex flex-col pt-2 pb-6 px-6 gap-4">
           <Link href="/" onClick={closeMobileMenu} className="text-white font-medium block py-2 border-b border-white/10">Beranda</Link>
           
           {/* Menu About Mobile (Akordion) */}
@@ -220,6 +221,7 @@ export default function Navbar() {
           </div>
 
           <Link href="/contact" onClick={closeMobileMenu} className="text-white font-medium block py-2 border-b border-white/10">Kontak</Link>
+          <Link href="/agenda" onClick={closeMobileMenu} className="text-white font-medium block py-2 border-b border-white/10">Agenda</Link>
           <Link href="/article" onClick={closeMobileMenu} className="text-white font-medium block py-2 border-b border-white/10">Artikel</Link>
           
           {/* Tombol Donasi Mobile */}

@@ -20,7 +20,7 @@ export default async function ContactPage() {
           priority
         />
         {/* Overlay gelap biru agar estetis */}
-        <div className="absolute inset-0 bg-surau-blue/70"></div>
+        <div className="absolute inset-0 bg-blue-fade-overlay"></div>
 
         <div className="relative z-10 text-center px-4">
           <span className="text-surau-new-yellow font-bold tracking-widest text-sm md:text-base uppercase mb-3 block">

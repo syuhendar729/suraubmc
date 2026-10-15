@@ -23,7 +23,7 @@ export default async function ArticlePage() {
           className="object-cover"
           priority
         />
-        <div className="absolute inset-0 bg-surau-blue/70"></div>
+        <div className="absolute inset-0 bg-blue-fade-overlay"></div>
 
         <div className="relative z-10 text-center px-4">
           <span className="text-surau-new-yellow font-bold tracking-widest text-sm uppercase mb-3 block">

@@ -39,3 +39,33 @@ body {
   background-image: radial-gradient(#cbd5e1 1px, transparent 1px);
   background-size: 20px 20px;
 }
+/* Gradasi biru: tua -> biru brand -> memudar ke krem halaman.
+   Bagian berisi teks putih dijaga tetap di area biru (stop krem hanya di ujung bawah). */
+@utility bg-blue-fade {
+  background-image: linear-gradient(to bottom, #0a3a82 0%, #1157b3 55%, #faf8ee 100%);
+}
+@utility bg-blue-fade-overlay {
+  background-image: linear-gradient(to bottom, rgba(10, 58, 130, 0.92) 0%, rgba(17, 87, 179, 0.75) 55%, #faf8ee 100%);
+}
+@utility bg-blue-card {
+  background-image: linear-gradient(135deg, #0a3a82 0%, #1157b3 55%, #2f78d4 100%);
+}
+@utility bg-blue-bar {
+  background-image: linear-gradient(to right, #0a3a82, #1157b3 50%, #0a3a82);
+}
+
+/* Navbar semi-transparan. Atur --navbar-opacity (0% = hilang, 100% = solid). */
+:root {
+  --navbar-opacity: 90%;
+}
+@utility bg-navbar {
+  background-image: linear-gradient(
+    to right,
+    color-mix(in srgb, #0a3a82 var(--navbar-opacity), transparent),
+    color-mix(in srgb, #1157b3 var(--navbar-opacity), transparent) 50%,
+    color-mix(in srgb, #0a3a82 var(--navbar-opacity), transparent)
+  );
+}
+@utility bg-navbar-menu {
+  background-color: color-mix(in srgb, #0f4c9e var(--navbar-opacity), transparent);
+}
