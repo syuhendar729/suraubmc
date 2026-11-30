@@ -6,20 +6,36 @@ import Link from 'next/link';
 import Image from 'next/image';
 import { useState } from 'react';
 import { programData } from '../(public)/data/programData';
+import { bmcCategories } from '../(public)/program/baitul-tarbiyah/bmc-university/categories';
+import type { BmcClass } from '../../lib/bmc/types';
 
-export default function Navbar() {
+const BMC_UNIVERSITY_PATH = '/program/baitul-tarbiyah/bmc-university';
+
+export type KelasMenuItem = Pick<BmcClass, 'id' | 'title' | 'category'>;
+
+export default function Navbar({ kelasMenu = [] }: { kelasMenu?: KelasMenuItem[] }) {
   // State untuk dropdown menu di desktop & mobile
   const [isAboutOpen, setIsAboutOpen] = useState(false);
   const [isProgramOpen, setIsProgramOpen] = useState(false);
-  
+  const [isKelasOpen, setIsKelasOpen] = useState(false);
+
   // State khusus untuk Hamburger Menu di Mobile
   const [isMobileMenuOpen, setIsMobileMenuOpen] = useState(false);
+
+  // Kelas BMC University dikelompokkan per kategori (Intrapreneur & Entrepreneur)
+  const kelasPerKategori = bmcCategories
+    .map((category) => ({
+      ...category,
+      classes: kelasMenu.filter((kelas) => kelas.category === category.id),
+    }))
+    .filter((category) => category.classes.length > 0);
 
   // Fungsi untuk menutup menu mobile setelah link diklik
   const closeMobileMenu = () => {
     setIsMobileMenuOpen(false);
     setIsAboutOpen(false);
     setIsProgramOpen(false); // Tutup dropdown 'Program' juga
+    setIsKelasOpen(false);
   };
 
   return (
@@ -127,6 +143,62 @@ export default function Navbar() {
             </div>
           </li>
 
+          {/* Menu Kelas (BMC University) dengan Dropdown (Desktop) — tiap kategori punya drop-right berisi kelasnya */}
+          <li className="relative group">
+            <Link
+              href={BMC_UNIVERSITY_PATH}
+              className="text-white flex items-center gap-1.5 font-medium hover:text-surau-new-yellow transition-colors relative z-50 cursor-pointer py-2"
+            >
+              Kelas
+              <svg className="w-3.5 h-3.5 transition-transform duration-200 group-hover:rotate-180" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={2.5}>
+                <path strokeLinecap="round" strokeLinejoin="round" d="M19 9l-7 7-7-7" />
+              </svg>
+            </Link>
+
+            <div className="absolute top-full left-0 pt-3 hidden group-hover:block z-50 w-max">
+              <div className="h-0.5 w-8 bg-surau-new-yellow rounded-full mb-3" />
+              <ul className="bg-white rounded-2xl shadow-2xl border border-black/5 p-3 min-w-[220px]">
+                {kelasPerKategori.map((category) => (
+                  <li key={category.id} className="relative group/kelas">
+                    <Link
+                      href={BMC_UNIVERSITY_PATH}
+                      className="flex items-center justify-between gap-4 px-4 py-2.5 rounded-xl text-slate-700 font-semibold hover:bg-surau-blue/10 hover:text-surau-blue transition-colors"
+                    >
+                      {category.title}
+                      <svg className="w-4 h-4 text-slate-400 shrink-0 group-hover/kelas:text-surau-blue" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={2.5}>
+                        <path strokeLinecap="round" strokeLinejoin="round" d="M9 5l7 7-7 7" />
+                      </svg>
+                    </Link>
+
+                    {/* Drop-right: daftar kelas di kategori ini */}
+                    <div className="absolute top-0 left-full pl-3 hidden group-hover/kelas:block">
+                      <ul className="bg-white rounded-2xl shadow-2xl border border-black/5 p-3 min-w-[240px]">
+                        {category.classes.map((kelas) => (
+                          <li key={kelas.id}>
+                            <Link
+                              href={`${BMC_UNIVERSITY_PATH}/${kelas.id}`}
+                              className="block px-4 py-2.5 rounded-xl text-slate-700 font-semibold hover:bg-surau-blue/10 hover:text-surau-blue transition-colors"
+                            >
+                              {kelas.title}
+                            </Link>
+                          </li>
+                        ))}
+                      </ul>
+                    </div>
+                  </li>
+                ))}
+                <li className={kelasPerKategori.length > 0 ? 'mt-2 pt-2 border-t border-black/5' : ''}>
+                  <Link
+                    href={BMC_UNIVERSITY_PATH}
+                    className="block px-4 py-2.5 rounded-xl text-surau-blue font-bold hover:bg-surau-blue/10 transition-colors"
+                  >
+                    Lihat Semua Kelas →
+                  </Link>
+                </li>
+              </ul>
+            </div>
+          </li>
+
           <li><Link href="/contact" className="text-white font-medium hover:text-surau-new-yellow transition-colors">Kontak</Link></li>
           <li><Link href="/agenda" className="text-white font-medium hover:text-surau-new-yellow transition-colors">Agenda</Link></li>
           <li><Link href="/article" className="text-white font-medium hover:text-surau-new-yellow transition-colors">Artikel</Link></li>
@@ -216,6 +288,41 @@ export default function Navbar() {
                     </div>
                   </details>
                 ))}
+              </div>
+            )}
+          </div>
+
+          {/* Menu Kelas Mobile (Akordion) */}
+          <div className="flex flex-col border-b border-white/10 pb-2">
+            <button
+              onClick={() => setIsKelasOpen(!isKelasOpen)}
+              className="text-white font-medium flex items-center justify-between w-full py-2"
+            >
+              Kelas <span>{isKelasOpen ? '▴' : '▾'}</span>
+            </button>
+
+            {isKelasOpen && (
+              <div className="flex flex-col mt-2 gap-1 border-l-2 border-white/20 pl-4">
+                {kelasPerKategori.map((category) => (
+                  <details key={category.id} className="group/kelas">
+                    <summary className="flex items-center justify-between gap-2 py-2 text-white/80 hover:text-surau-new-yellow text-sm cursor-pointer list-none">
+                      {category.title}
+                      <svg className="w-3.5 h-3.5 transition-transform duration-200 group-open/kelas:rotate-90" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={2.5}>
+                        <path strokeLinecap="round" strokeLinejoin="round" d="M9 5l7 7-7 7" />
+                      </svg>
+                    </summary>
+                    <div className="flex flex-col pl-4 pb-2 gap-2 border-l-2 border-white/10">
+                      {category.classes.map((kelas) => (
+                        <Link key={kelas.id} href={`${BMC_UNIVERSITY_PATH}/${kelas.id}`} onClick={closeMobileMenu} className="text-white/70 hover:text-surau-new-yellow text-xs">
+                          {kelas.title}
+                        </Link>
+                      ))}
+                    </div>
+                  </details>
+                ))}
+                <Link href={BMC_UNIVERSITY_PATH} onClick={closeMobileMenu} className="py-2 text-surau-new-yellow font-semibold text-sm">
+                  Lihat Semua Kelas →
+                </Link>
               </div>
             )}
           </div>
