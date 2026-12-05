@@ -71,9 +71,15 @@ export default async function BMCClassDetailPage({
               <span className="inline-block bg-surau-blue/10 text-surau-blue font-bold text-xs px-4 py-1.5 rounded-full">
                 {category?.title || "BMC University"}
               </span>
-              <span className="inline-block bg-surau-new-yellow/20 text-yellow-700 font-bold text-xs px-4 py-1.5 rounded-full">
-                Infaq mulai {MIN_INFAQ}
-              </span>
+              {kelas.allow_free ? (
+                <span className="inline-block bg-green-100 text-green-700 font-bold text-xs px-4 py-1.5 rounded-full">
+                  Gratis · Infaq sukarela
+                </span>
+              ) : (
+                <span className="inline-block bg-surau-new-yellow/20 text-yellow-700 font-bold text-xs px-4 py-1.5 rounded-full">
+                  Infaq mulai {MIN_INFAQ}
+                </span>
+              )}
             </div>
 
             <RegisterButton
@@ -82,12 +88,24 @@ export default async function BMCClassDetailPage({
               paymentInfo={paymentInfo}
               minInfaq={kelas.min_infaq}
               infaqOptions={kelas.infaq_options}
+              allowFree={!!kelas.allow_free}
             />
 
             <div className="bg-white rounded-2xl p-5 border border-gray-100 shadow-sm text-sm text-gray-500 leading-relaxed">
-              Isi form pendaftaran dan lampirkan bukti infaq. Infaq minimal{" "}
-              <strong className="text-slate-900 font-semibold">{MIN_INFAQ}</strong> per kelas yang diikuti, sebagai
-              bentuk kemandirian dan keberkahan bersama dalam program pelatihan BMC University.
+              {kelas.allow_free ? (
+                <>
+                  Kelas ini bisa diikuti <strong className="text-slate-900 font-semibold">gratis</strong>. Jika ingin
+                  berinfaq, nominal minimal{" "}
+                  <strong className="text-slate-900 font-semibold">{MIN_INFAQ}</strong> dengan melampirkan bukti infaq,
+                  sebagai bentuk kemandirian dan keberkahan bersama dalam program pelatihan BMC University.
+                </>
+              ) : (
+                <>
+                  Isi form pendaftaran dan lampirkan bukti infaq. Infaq minimal{" "}
+                  <strong className="text-slate-900 font-semibold">{MIN_INFAQ}</strong> per kelas yang diikuti, sebagai
+                  bentuk kemandirian dan keberkahan bersama dalam program pelatihan BMC University.
+                </>
+              )}
             </div>
           </div>
         </div>

@@ -62,8 +62,14 @@ export default function RegistrationsTable({ registrations }: { registrations: B
                 <td className="px-4 py-3 font-semibold text-slate-900 whitespace-nowrap">{reg.name}</td>
                 <td className="px-4 py-3 text-gray-600 whitespace-nowrap">{reg.phone}</td>
                 <td className="px-4 py-3 text-gray-600 whitespace-nowrap">{formatRupiah(reg.infaq_amount)}</td>
-                <td className="px-4 py-3 text-gray-600 uppercase whitespace-nowrap">{reg.payment_method}</td>
-                <td className="px-4 py-3 text-gray-600 whitespace-nowrap">{reg.sender_account_name}</td>
+                <td className="px-4 py-3 text-gray-600 uppercase whitespace-nowrap">
+                  {reg.payment_method === "free" ? (
+                    <span className="text-xs font-bold px-2.5 py-1 rounded-full bg-green-100 text-green-700">Gratis</span>
+                  ) : (
+                    reg.payment_method
+                  )}
+                </td>
+                <td className="px-4 py-3 text-gray-600 whitespace-nowrap">{reg.sender_account_name || "-"}</td>
                 <td className="px-4 py-3 text-gray-600 max-w-xs">{reg.reason}</td>
                 <td className="px-4 py-3 whitespace-nowrap">
                   <span
@@ -76,13 +82,17 @@ export default function RegistrationsTable({ registrations }: { registrations: B
                 </td>
                 <td className="px-4 py-3 whitespace-nowrap">
                   <div className="flex items-center gap-3">
-                    <button
-                      type="button"
-                      onClick={() => handleViewProof(reg.proof_image_path)}
-                      className="text-xs font-semibold text-surau-blue hover:underline"
-                    >
-                      Lihat Bukti
-                    </button>
+                    {reg.proof_image_path ? (
+                      <button
+                        type="button"
+                        onClick={() => handleViewProof(reg.proof_image_path)}
+                        className="text-xs font-semibold text-surau-blue hover:underline"
+                      >
+                        Lihat Bukti
+                      </button>
+                    ) : (
+                      <span className="text-xs text-gray-400">Tanpa bukti</span>
+                    )}
                     <button
                       type="button"
                       disabled={isPending}

@@ -16,6 +16,7 @@ export interface BmcClass {
   highlights: BmcHighlight[];
   min_infaq: number;
   infaq_options: number[];
+  allow_free: boolean;
 }
 
 export interface BmcPaymentInfo {
@@ -31,7 +32,7 @@ export interface BmcRegistration {
   phone: string;
   infaq_amount: number;
   reason: string;
-  payment_method: "qris" | "bsi";
+  payment_method: "qris" | "bsi" | "free";
   proof_image_path: string;
   sender_account_name: string;
   status: "pending" | "verified";

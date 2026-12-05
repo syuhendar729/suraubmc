@@ -23,13 +23,70 @@ export async function registerForClass(
   const senderAccountName = String(formData.get("sender_account_name") || "").trim();
   const proofImage = formData.get("proof_image");
 
-  if (!classId || !name || !phone || !reason || !senderAccountName) {
+  if (!classId || !name || !phone || !reason) {
     return { success: false, message: "Mohon lengkapi semua field wajib." };
   }
 
+  if (formData.get("confirm_data_correct") !== "on" || formData.get("confirm_responsible") !== "on") {
+    return {
+      success: false,
+      message: "Mohon centang kedua pernyataan sebelum mengirim pendaftaran.",
+    };
+  }
+
   const infaqAmount = Number(infaqAmountRaw);
-  if (!Number.isFinite(infaqAmount) || infaqAmount <= 0) {
+  if (infaqAmountRaw === "" || !Number.isFinite(infaqAmount) || infaqAmount < 0) {
     return { success: false, message: "Nominal infaq tidak valid." };
+  }
+
+  const supabase = await createClient();
+
+  const { data: kelas, error: kelasError } = await supabase
+    .from("bmc_classes")
+    .select("min_infaq, allow_free")
+    .eq("id", classId)
+    .maybeSingle();
+  if (kelasError || !kelas) {
+    return { success: false, message: "Kelas tidak ditemukan." };
+  }
+
+  // ===== Pendaftaran gratis (Rp0): tanpa bukti bayar =====
+  if (infaqAmount === 0) {
+    if (!kelas.allow_free) {
+      return {
+        success: false,
+        message: `Nominal infaq minimal Rp ${Number(kelas.min_infaq).toLocaleString("id-ID")}.`,
+      };
+    }
+
+    const { error: insertError } = await supabase.from("bmc_registrations").insert({
+      class_id: classId,
+      name,
+      phone,
+      infaq_amount: 0,
+      reason,
+      payment_method: "free",
+      proof_image_path: "",
+      sender_account_name: "",
+    });
+
+    if (insertError) {
+      return { success: false, message: `Gagal menyimpan pendaftaran: ${insertError.message}` };
+    }
+
+    return { success: true, message: "Pendaftaran berhasil! Admin akan segera menghubungi Anda lewat WhatsApp." };
+  }
+
+  // ===== Pendaftaran dengan infaq: wajib bukti bayar =====
+  if (infaqAmount < kelas.min_infaq) {
+    return {
+      success: false,
+      message: `Nominal infaq minimal Rp ${Number(kelas.min_infaq).toLocaleString("id-ID")}.`,
+    };
+  }
+
+  if (!senderAccountName) {
+    return { success: false, message: "Mohon isi nama rekening pengirim." };
   }
 
   if (paymentMethod !== "qris" && paymentMethod !== "bsi") {
@@ -46,23 +103,6 @@ export async function registerForClass(
 
   if (!ALLOWED_TYPES.includes(proofImage.type)) {
     return { success: false, message: "Format gambar harus PNG, JPEG, atau WEBP." };
-  }
-
-  const supabase = await createClient();
-
-  const { data: kelas, error: kelasError } = await supabase
-    .from("bmc_classes")
-    .select("min_infaq")
-    .eq("id", classId)
-    .maybeSingle();
-  if (kelasError || !kelas) {
-    return { success: false, message: "Kelas tidak ditemukan." };
-  }
-  if (infaqAmount < kelas.min_infaq) {
-    return {
-      success: false,
-      message: `Nominal infaq minimal Rp ${Number(kelas.min_infaq).toLocaleString("id-ID")}.`,
-    };
   }
 
   const ext = proofImage.name.split(".").pop() || "jpg";

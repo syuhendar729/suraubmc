@@ -121,6 +121,21 @@ export default function ClassForm({ initial, isNew }: { initial: BmcClass; isNew
         title="Infaq Pendaftaran"
         description="Nominal infaq yang ditampilkan di popup pendaftaran kelas ini. Nominal di bawah minimal akan otomatis dibuang saat disimpan."
       >
+        <label className="flex items-start gap-3 p-4 rounded-xl border border-gray-200 bg-gray-50 cursor-pointer">
+          <input
+            type="checkbox"
+            checked={!!kelas.allow_free}
+            onChange={(e) => set("allow_free", e.target.checked)}
+            className="mt-0.5 w-4 h-4 rounded border-gray-300 text-surau-blue focus:ring-surau-blue"
+          />
+          <span>
+            <span className="text-sm font-semibold text-slate-700 block">Kelas ini bisa diikuti gratis (Rp0)</span>
+            <span className="text-xs text-gray-400 block mt-0.5">
+              Pendaftar akan melihat pilihan &quot;Gratis (Rp0)&quot;. Kalau dipilih, pendaftar langsung terdaftar tanpa
+              perlu upload bukti bayar. Nominal minimal di bawah tetap berlaku untuk pendaftar yang ingin berinfaq.
+            </span>
+          </span>
+        </label>
         <div>
           <label className="text-sm font-semibold text-slate-700 block mb-1">Nominal Minimal (Rp)</label>
           <p className="text-xs text-gray-400 mb-1.5">

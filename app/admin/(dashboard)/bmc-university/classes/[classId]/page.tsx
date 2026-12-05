@@ -25,6 +25,7 @@ export default async function BmcClassDetailAdminPage({
         highlights: [] as { iconName: string; text: string }[],
         min_infaq: 10000,
         infaq_options: [10000, 25000, 50000, 100000, 200000],
+        allow_free: false,
       }
     : await getBmcClass(classId);
 

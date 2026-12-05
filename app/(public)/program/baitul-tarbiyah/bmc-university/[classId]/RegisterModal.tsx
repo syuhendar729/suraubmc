@@ -9,12 +9,20 @@ function formatRupiah(value: number) {
   return `Rp ${value.toLocaleString("id-ID")}`;
 }
 
+const chipClass = (active: boolean) =>
+  `px-3 py-1.5 rounded-full text-xs font-semibold border transition-colors ${
+    active
+      ? "bg-surau-blue text-white border-surau-blue"
+      : "bg-white text-gray-600 border-gray-300 hover:border-surau-blue"
+  }`;
+
 export default function RegisterModal({
   classId,
   className,
   paymentInfo,
   minInfaq,
   infaqOptions,
+  allowFree,
   onClose,
 }: {
   classId: string;
@@ -22,6 +30,7 @@ export default function RegisterModal({
   paymentInfo: BmcPaymentInfo;
   minInfaq: number;
   infaqOptions: number[];
+  allowFree: boolean;
   onClose: () => void;
 }) {
   const [state, formAction, isPending] = useActionState<RegisterState, FormData>(
@@ -45,6 +54,36 @@ export default function RegisterModal({
   const [sameAsName, setSameAsName] = useState(false);
   const [senderAccountName, setSenderAccountName] = useState("");
   const [qrisPreviewOpen, setQrisPreviewOpen] = useState(false);
+
+  // --- Pernyataan sebelum kirim (wajib dicentang keduanya) ---
+  const [confirmDataCorrect, setConfirmDataCorrect] = useState(false);
+  const [confirmResponsible, setConfirmResponsible] = useState(false);
+  const allConfirmed = confirmDataCorrect && confirmResponsible;
+
+  const confirmationChecks = (
+    <div className="flex flex-col gap-3 bg-surau-cream rounded-xl p-4">
+      <label className="flex items-start gap-2.5 text-sm text-slate-700 cursor-pointer">
+        <input
+          type="checkbox"
+          name="confirm_data_correct"
+          checked={confirmDataCorrect}
+          onChange={(e) => setConfirmDataCorrect(e.target.checked)}
+          className="mt-0.5 w-4 h-4 shrink-0 rounded border-gray-300 text-surau-blue focus:ring-surau-blue"
+        />
+        Saya sudah memeriksa dan memastikan data yang saya isi sudah benar.
+      </label>
+      <label className="flex items-start gap-2.5 text-sm text-slate-700 cursor-pointer">
+        <input
+          type="checkbox"
+          name="confirm_responsible"
+          checked={confirmResponsible}
+          onChange={(e) => setConfirmResponsible(e.target.checked)}
+          className="mt-0.5 w-4 h-4 shrink-0 rounded border-gray-300 text-surau-blue focus:ring-surau-blue"
+        />
+        Saya bertanggung jawab penuh atas kebenaran data yang saya berikan.
+      </label>
+    </div>
+  );
   const [accountCopied, setAccountCopied] = useState(false);
 
   const handleCopyAccount = async () => {
@@ -66,17 +105,34 @@ export default function RegisterModal({
     }
   };
 
-  const goToStep2 = () => {
-    if (!name.trim() || !phone.trim() || !reason.trim() || !amount || Number(amount) <= 0) {
-      setStepError("Mohon lengkapi Nama, No. WA, Komitmen Infaq, dan Alasan terlebih dahulu.");
-      return;
+  // Rp0 = daftar gratis: tidak perlu langkah Pembayaran / bukti bayar
+  const isFree = allowFree && amount === 0;
+
+  // Validasi langkah 1. Mengembalikan pesan error, atau null kalau valid.
+  const validateStep1 = () => {
+    if (!name.trim() || !phone.trim() || !reason.trim() || amount === "" || Number(amount) < 0) {
+      return "Mohon lengkapi Nama, No. WA, Komitmen Infaq, dan Alasan terlebih dahulu.";
     }
+    if (isFree) return null;
     if (Number(amount) < minInfaq) {
-      setStepError(`Nominal infaq minimal ${formatRupiah(minInfaq)}.`);
-      return;
+      return allowFree
+        ? `Nominal infaq minimal ${formatRupiah(minInfaq)}, atau pilih Gratis (Rp0).`
+        : `Nominal infaq minimal ${formatRupiah(minInfaq)}.`;
     }
-    setStepError(null);
-    setStep(2);
+    return null;
+  };
+
+  const goToStep2 = () => {
+    const error = validateStep1();
+    setStepError(error);
+    if (!error) setStep(2);
+  };
+
+  // Daftar gratis: langsung submit dari langkah 1
+  const handleFreeSubmit = (e: React.MouseEvent<HTMLButtonElement>) => {
+    const error = validateStep1();
+    setStepError(error);
+    if (error) e.preventDefault();
   };
 
   const effectiveSenderName = sameAsName ? name : senderAccountName;
@@ -135,7 +191,7 @@ export default function RegisterModal({
 
           {/* Step indicator */}
           <div className="flex items-center gap-2">
-            {[1, 2].map((s) => (
+            {(isFree ? [1] : [1, 2]).map((s) => (
               <div key={s} className="flex items-center gap-2 flex-1">
                 <div
                   className={`w-7 h-7 shrink-0 rounded-full flex items-center justify-center text-xs font-bold ${
@@ -147,7 +203,7 @@ export default function RegisterModal({
                 <span className={`text-xs font-semibold ${step === s ? "text-surau-blue" : "text-gray-400"}`}>
                   {s === 1 ? "Data Diri" : "Pembayaran"}
                 </span>
-                {s === 1 && <div className={`flex-1 h-0.5 ${step > 1 ? "bg-surau-blue" : "bg-gray-100"}`} />}
+                {s === 1 && !isFree && <div className={`flex-1 h-0.5 ${step > 1 ? "bg-surau-blue" : "bg-gray-100"}`} />}
               </div>
             ))}
           </div>
@@ -157,8 +213,8 @@ export default function RegisterModal({
           <input type="hidden" name="phone" value={phone} />
           <input type="hidden" name="infaq_amount" value={amount} />
           <input type="hidden" name="reason" value={reason} />
-          <input type="hidden" name="payment_method" value={paymentMethod} />
-          <input type="hidden" name="sender_account_name" value={effectiveSenderName} />
+          <input type="hidden" name="payment_method" value={isFree ? "free" : paymentMethod} />
+          <input type="hidden" name="sender_account_name" value={isFree ? "" : effectiveSenderName} />
 
           {/* ===== SECTION 1 ===== */}
           <div className={step === 1 ? "flex flex-col gap-5" : "hidden"}>
@@ -185,6 +241,18 @@ export default function RegisterModal({
             <div>
               <label className="text-sm font-semibold text-slate-700 block mb-1.5">Komitmen Infaq</label>
               <div className="flex flex-wrap gap-2 mb-2">
+                {allowFree && (
+                  <button
+                    type="button"
+                    onClick={() => {
+                      setAmount(0);
+                      setCustomAmount(false);
+                    }}
+                    className={chipClass(!customAmount && amount === 0)}
+                  >
+                    Gratis (Rp0)
+                  </button>
+                )}
                 {infaqOptions.map((preset) => (
                   <button
                     key={preset}
@@ -193,11 +261,7 @@ export default function RegisterModal({
                       setAmount(preset);
                       setCustomAmount(false);
                     }}
-                    className={`px-3 py-1.5 rounded-full text-xs font-semibold border transition-colors ${
-                      !customAmount && amount === preset
-                        ? "bg-surau-blue text-white border-surau-blue"
-                        : "bg-white text-gray-600 border-gray-300 hover:border-surau-blue"
-                    }`}
+                    className={chipClass(!customAmount && amount === preset)}
                   >
                     {formatRupiah(preset)}
                   </button>
@@ -208,11 +272,7 @@ export default function RegisterModal({
                     setCustomAmount(true);
                     setAmount("");
                   }}
-                  className={`px-3 py-1.5 rounded-full text-xs font-semibold border transition-colors ${
-                    customAmount
-                      ? "bg-surau-blue text-white border-surau-blue"
-                      : "bg-white text-gray-600 border-gray-300 hover:border-surau-blue"
-                  }`}
+                  className={chipClass(customAmount)}
                 >
                   Lainnya
                 </button>
@@ -220,12 +280,17 @@ export default function RegisterModal({
               {customAmount && (
                 <input
                   type="number"
-                  min={minInfaq}
+                  min={allowFree ? 0 : minInfaq}
                   value={amount}
                   onChange={(e) => setAmount(e.target.value ? Number(e.target.value) : "")}
                   placeholder={`Minimal ${formatRupiah(minInfaq)}`}
                   className="w-full px-4 py-2.5 rounded-xl border border-gray-300 focus:outline-none focus:ring-2 focus:ring-surau-blue text-sm"
                 />
+              )}
+              {isFree && (
+                <p className="text-xs text-green-700 bg-green-50 rounded-lg px-3 py-2 mt-1">
+                  Kelas ini bisa diikuti gratis. Tidak perlu upload bukti bayar, langsung kirim pendaftaran.
+                </p>
               )}
             </div>
 
@@ -240,14 +305,29 @@ export default function RegisterModal({
             </div>
 
             {stepError && <p className="text-sm text-red-600 font-medium">{stepError}</p>}
+            {isFree && confirmationChecks}
+            {isFree && state && !state.success && (
+              <p className="text-sm text-red-600 font-medium">{state.message}</p>
+            )}
 
-            <button
-              type="button"
-              onClick={goToStep2}
-              className="w-full bg-surau-blue hover:bg-blue-800 text-white font-bold py-3.5 rounded-xl shadow-md transition-colors"
-            >
-              Lanjut ke Pembayaran
-            </button>
+            {isFree ? (
+              <button
+                type="submit"
+                onClick={handleFreeSubmit}
+                disabled={isPending || !allConfirmed}
+                className="w-full bg-surau-new-yellow hover:bg-yellow-400 disabled:opacity-50 disabled:cursor-not-allowed disabled:hover:bg-surau-new-yellow text-surau-blue font-bold py-3.5 rounded-xl shadow-md transition-colors"
+              >
+                {isPending ? "Mengirim..." : "Kirim Pendaftaran"}
+              </button>
+            ) : (
+              <button
+                type="button"
+                onClick={goToStep2}
+                className="w-full bg-surau-blue hover:bg-blue-800 text-white font-bold py-3.5 rounded-xl shadow-md transition-colors"
+              >
+                Lanjut ke Pembayaran
+              </button>
+            )}
           </div>
 
           {/* ===== SECTION 2 ===== */}
@@ -368,6 +448,8 @@ export default function RegisterModal({
               />
             </div>
 
+            {!isFree && confirmationChecks}
+
             {state && !state.success && (
               <p className="text-sm text-red-600 font-medium">{state.message}</p>
             )}
@@ -382,8 +464,8 @@ export default function RegisterModal({
               </button>
               <button
                 type="submit"
-                disabled={isPending || !!fileError}
-                className="flex-[2] bg-surau-new-yellow hover:bg-yellow-400 disabled:opacity-60 text-surau-blue font-bold py-3.5 rounded-xl shadow-md transition-colors"
+                disabled={isPending || !!fileError || !allConfirmed}
+                className="flex-[2] bg-surau-new-yellow hover:bg-yellow-400 disabled:opacity-50 disabled:cursor-not-allowed disabled:hover:bg-surau-new-yellow text-surau-blue font-bold py-3.5 rounded-xl shadow-md transition-colors"
               >
                 {isPending ? "Mengirim..." : "Kirim Pendaftaran"}
               </button>
