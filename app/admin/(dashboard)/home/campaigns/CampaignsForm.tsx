@@ -6,6 +6,19 @@ import { FormField, FormSection, SaveBar } from "../../components/FormField";
 import ImageUploader from "../../components/ImageUploader";
 import { updateHomeCampaigns } from "./actions";
 
+// "Rp 15.500.000" -> 15500000 (ambil angkanya saja)
+function parseRupiah(text: string) {
+  const digits = text.replace(/[^0-9]/g, "");
+  return digits ? Number(digits) : 0;
+}
+
+// Progress (%) dihitung otomatis dari Terkumpul / Target
+function calcProgress(collected: string, target: string) {
+  const t = parseRupiah(target);
+  if (t <= 0) return 0;
+  return Math.min(100, Math.round((parseRupiah(collected) / t) * 100));
+}
+
 export default function CampaignsForm({ initial }: { initial: HomeCampaignsRow }) {
   const [row, setRow] = useState<HomeCampaignsRow>(initial);
   const [message, setMessage] = useState<{ success: boolean; text: string } | null>(null);
@@ -14,7 +27,11 @@ export default function CampaignsForm({ initial }: { initial: HomeCampaignsRow }
   const updateItem = (index: number, patch: Partial<CampaignItem>) => {
     setRow((r) => ({
       ...r,
-      items: r.items.map((it, i) => (i === index ? { ...it, ...patch } : it)),
+      items: r.items.map((it, i) => {
+        if (i !== index) return it;
+        const next = { ...it, ...patch };
+        return { ...next, progress: calcProgress(next.collected, next.target) };
+      }),
     }));
   };
 
@@ -97,19 +114,15 @@ export default function CampaignsForm({ initial }: { initial: HomeCampaignsRow }
                 <FormField label="Terkumpul" placeholder="Rp 1.000.000" value={item.collected} onChange={(v) => updateItem(i, { collected: v })} />
                 <FormField label="Target" placeholder="Rp 5.000.000" value={item.target} onChange={(v) => updateItem(i, { target: v })} />
                 <div>
-                  <label className="text-sm font-semibold text-slate-700 block mb-1">Progress (%)</label>
-                  <input
-                    type="number"
-                    min={0}
-                    max={100}
-                    value={item.progress}
-                    onChange={(e) => updateItem(i, { progress: Number(e.target.value) })}
-                    className="w-full px-4 py-2.5 rounded-xl border border-gray-300 focus:outline-none focus:ring-2 focus:ring-surau-blue text-sm"
-                  />
+                  <label className="text-sm font-semibold text-slate-700 block mb-1">Progress</label>
+                  <div className="px-4 py-2.5 rounded-xl border border-gray-200 bg-gray-50 text-sm text-slate-700">
+                    {calcProgress(item.collected, item.target)}%
+                  </div>
+                  <p className="text-xs text-gray-400 mt-1">Otomatis dari Terkumpul ÷ Target.</p>
                 </div>
               </div>
               <ImageUploader label="Gambar Campaign" value={item.image} onChange={(v) => updateItem(i, { image: v })} folder="home/campaigns" />
-              <FormField label="Link" hint="Halaman tujuan tombol Donasi pada kartu ini." value={item.link} onChange={(v) => updateItem(i, { link: v })} />
+              <FormField label="Link Tombol Donasi" hint="Halaman tujuan tombol Donasi pada kartu ini. Kosongkan untuk memakai /donation." placeholder="/donation" value={item.link} onChange={(v) => updateItem(i, { link: v })} />
             </div>
           ))}
         </div>

@@ -13,7 +13,7 @@ export async function updateHomeCampaigns(row: HomeCampaignsRow) {
       description: row.description,
       view_all_text: row.view_all_text,
       view_all_link: row.view_all_link,
-      items: row.items,
+      items: row.items.map((item) => ({ ...item, link: item.link.trim() || "/donation" })),
     })
     .eq("id", 1);
 

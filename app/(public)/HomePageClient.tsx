@@ -228,7 +228,7 @@ export default function HomePageClient({
                   </div>
 
                   <div className="w-full bg-gray-100 rounded-full h-2 md:h-2.5 mb-5 overflow-hidden">
-                    <div className="bg-[#22c55e] h-full rounded-full transition-all duration-1000" style={{ width: `${campaign.progress}%` }}></div>
+                    <div className="bg-[#22c55e] h-full rounded-full transition-all duration-1000" style={{ width: `${Math.min(100, Math.max(0, campaign.progress))}%` }}></div>
                   </div>
 
                   <div className="flex items-center gap-3">
@@ -237,7 +237,7 @@ export default function HomePageClient({
                         <path strokeLinecap="round" strokeLinejoin="round" d="M8.684 13.342C8.886 12.938 9 12.482 9 12c0-.482-.114-.938-.316-1.342m0 2.684a3 3 0 110-2.684m0 2.684l6.632 3.316m-6.632-6l6.632-3.316m0 0a3 3 0 105.367-2.684 3 3 0 00-5.367 2.684zm0 9.316a3 3 0 105.368 2.684 3 3 0 00-5.368-2.684z" />
                       </svg>
                     </button>
-                    <Link href={campaign.link} className="flex-1 block text-center bg-surau-blue hover:bg-[#0f4a99] text-white font-bold py-3 md:py-3.5 rounded-full transition-colors shadow-md text-sm md:text-base">
+                    <Link href={campaign.link || "/donation"} className="flex-1 block text-center bg-surau-blue hover:bg-[#0f4a99] text-white font-bold py-3 md:py-3.5 rounded-full transition-colors shadow-md text-sm md:text-base">
                       Donasi
                     </Link>
                   </div>
